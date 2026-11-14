@@ -35,7 +35,7 @@ impl WidgetTrait for MicControl {
         let line = Self::build_line();
 
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        list.style_context().add_class("barricade_popup_list_background");
+        list.style_context().add_class("barricade_applet_list_background");
         let revealer = Self::build_revealer(&line.switcher, &list);
 
         let main_container = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -167,7 +167,7 @@ impl MicControl {
 
         // кнопка мута + индикатор состояния
         let mute_button = gtk::Button::new();
-        mute_button.style_context().add_class("barricade_mute_butt");
+        mute_button.style_context().add_class("barricade_applet_button");
         mute_button.set_can_focus(false);
         let indicator = gtk::Image::builder()
             .icon_name(AudioLib::get_icon_name())
@@ -182,7 +182,7 @@ impl MicControl {
 
         // ползунок усиления
         let volume_scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
-        volume_scale.style_context().add_class("barricade_audio_scale");
+        volume_scale.style_context().add_class("barricade_audio_applet_scale");
         volume_scale.set_hexpand(true);
         volume_scale.set_digits(0);
         volume_scale.set_draw_value(false);
@@ -195,7 +195,7 @@ impl MicControl {
 
         // кнопка со стрелкой раскрытия списка
         let switcher = gtk::ToggleButton::new();
-        switcher.style_context().add_class("barricade_list_popup_butt");
+        switcher.style_context().add_class("barricade_list_popup_button");
         switcher.set_can_focus(false);
         let arrow = gtk::Image::from_icon_name(Some("pan-end-symbolic"), gtk::IconSize::Button);
         switcher.add(&arrow);
