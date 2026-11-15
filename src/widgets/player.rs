@@ -40,7 +40,7 @@ impl SeekState {
 
 #[derive(Clone)]
 pub struct Player {
-    pub main_container: gtk::Box,
+    pub container: gtk::Box,
     start_pause: gtk::Button,
     play_icon: gtk::Image,
     switch_forward: gtk::Button,
@@ -155,13 +155,16 @@ impl WidgetTrait for Player {
             .build();
 
         // главный контейнер вертикальный
-        let main_container = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        main_container.pack_start(&album, false, false, 0);
-        main_container.pack_start(&seek_row, false, false, 0);
-        main_container.pack_start(&row, false, false, 0);
+        let container = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        container.style_context().add_class("barricade_applet_widget_background");
+        container.set_halign(gtk::Align::Fill);
+        container.set_hexpand(true);
+        container.pack_start(&album, false, false, 0);
+        container.pack_start(&seek_row, false, false, 0);
+        container.pack_start(&row, false, false, 0);
 
         let selfer = Self {
-            main_container,
+            container,
             start_pause,
             play_icon,
             switch_forward,

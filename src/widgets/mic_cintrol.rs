@@ -22,7 +22,7 @@ struct LineWidgets {
 
 #[derive(Clone)]
 pub struct MicControl {
-    pub main_container: gtk::Box,
+    pub container: gtk::Box,
     indicator: gtk::Image,
     volume_scale: gtk::Scale,
     switcher: gtk::ToggleButton,
@@ -35,15 +35,17 @@ impl WidgetTrait for MicControl {
         let line = Self::build_line();
 
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        list.style_context().add_class("barricade_applet_list_background");
+        list.style_context().add_class("barricade_applet_widget_background");
         let revealer = Self::build_revealer(&line.switcher, &list);
 
-        let main_container = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        main_container.pack_start(&line.container, false, false, 0);
-        main_container.pack_start(&revealer, false, false, 0);
+        let container = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        container.set_halign(gtk::Align::Fill);
+        container.set_hexpand(true);
+        container.pack_start(&line.container, false, false, 0);
+        container.pack_start(&revealer, false, false, 0);
 
         let this = Self {
-            main_container,
+            container,
             indicator: line.indicator,
             volume_scale: line.volume_scale,
             switcher: line.switcher,
@@ -163,7 +165,7 @@ impl MicControl {
     }
 
     fn build_line() -> LineWidgets {
-        let container = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+
 
         // кнопка мута + индикатор состояния
         let mute_button = gtk::Button::new();
@@ -206,6 +208,8 @@ impl MicControl {
             );
         });
 
+        let container = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        container.style_context().add_class("barricade_applet_widget_background");
         container.pack_start(&mute_button, false, false, 0);
         container.pack_start(&volume_scale, true, true, 0);
         container.pack_start(&switcher, false, false, 0);

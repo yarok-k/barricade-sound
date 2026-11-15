@@ -24,19 +24,13 @@ impl Ui {
         window.add(&main_container);
         // виджет для настройки звука системы (применяется к default sink)
         let mut sink_controller = SinkControl::new()?;
-        sink_controller.main_container.set_halign(gtk::Align::Fill);
-        sink_controller.main_container.set_hexpand(true);
-        main_container.pack_start(&sink_controller.main_container, false, false,0);
+        main_container.pack_start(&sink_controller.container, false, false,0);
 
         let mut mic_controller = MicControl::new()?;
-        mic_controller.main_container.set_halign(gtk::Align::Fill);
-        mic_controller.main_container.set_hexpand(true);
-        main_container.pack_start(&mic_controller.main_container, false, false,0);
+        main_container.pack_start(&mic_controller.container, false, false,0);
 
         let mut player = Player::new()?;
-        player.main_container.set_halign(gtk::Align::Fill);
-        player.main_container.set_hexpand(true);
-        main_container.pack_start(&player.main_container, false, false,0);
+        main_container.pack_start(&player.container, false, false,0);
 
 
         let sink_controller_rc = Rc::new(RefCell::new(sink_controller));
