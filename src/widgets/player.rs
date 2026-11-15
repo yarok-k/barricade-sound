@@ -1,7 +1,6 @@
 use crate::lib::player::{PlaybackStatus, PlayerLib, PlayerState};
 use crate::lib::widget::WidgetTrait;
 use anyhow::Result;
-use gtk::gdk_pixbuf::Pixbuf;
 use gtk::glib;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -11,6 +10,7 @@ use std::time::{Duration, Instant};
 
 const COVER_SIZE: i32 = 128;
 const COVER_PLACEHOLDER: &str = "audio-x-generic";
+const COVER_CLASS: &str = "barricade_player";
 const NO_TIME: &str = "--:--";
 
 /// Как часто отправлять перемотку в плеер, пока ползунок тянут.
@@ -45,6 +45,7 @@ pub struct Player {
     play_icon: gtk::Image,
     switch_forward: gtk::Button,
     switch_backward: gtk::Button,
+    /// сама картинка не рисуется (когда есть обложка), только держит высоту блока
     album: gtk::Image,
     seek: gtk::Scale,
     elapsed: gtk::Label,
@@ -52,6 +53,8 @@ pub struct Player {
     seek_state: Rc<SeekState>,
     /// какая обложка сейчас показана (чтобы не перечитывать файл на каждом update)
     shown_cover: Rc<RefCell<Option<PathBuf>>>,
+    /// провайдер, через который обложка ставится фоном container
+    cover_css: gtk::CssProvider,
 }
 
 impl WidgetTrait for Player {
@@ -149,6 +152,7 @@ impl WidgetTrait for Player {
         seek_row.pack_start(&seek, true, true, 0);
         seek_row.pack_start(&total, false, false, 0);
 
+        // распорка: задаёт высоту блока обложки; сама обложка рисуется фоном container
         let album = gtk::Image::builder()
             .icon_name(COVER_PLACEHOLDER)
             .pixel_size(COVER_SIZE)
@@ -159,6 +163,14 @@ impl WidgetTrait for Player {
         container.style_context().add_class("barricade_applet_widget_background");
         container.set_halign(gtk::Align::Fill);
         container.set_hexpand(true);
+
+        // обложка — фон container; кнопки и ползунок (его дети) лежат поверх
+        let cover_css = gtk::CssProvider::new();
+        let ctx = container.style_context();
+        ctx.add_class(COVER_CLASS);
+        // тот же приоритет, что у style.css (USER), чтобы обложка перекрывала фон
+        ctx.add_provider(&cover_css, gtk::STYLE_PROVIDER_PRIORITY_USER);
+
         container.pack_start(&album, false, false, 0);
         container.pack_start(&seek_row, false, false, 0);
         container.pack_start(&row, false, false, 0);
@@ -175,6 +187,7 @@ impl WidgetTrait for Player {
             total,
             seek_state,
             shown_cover: Rc::new(RefCell::new(None)),
+            cover_css,
         };
 
         selfer.refresh();
@@ -198,7 +211,7 @@ impl Player {
             self.set_controls_sensitive(false);
             self.play_icon
                 .set_from_icon_name(Some(PlaybackStatus::Stopped.icon_name()), gtk::IconSize::Button);
-            self.album.set_tooltip_text(None);
+            self.container.set_tooltip_text(None);
             self.show_cover(None);
             return;
         };
@@ -206,7 +219,8 @@ impl Player {
         self.set_controls_sensitive(true);
         self.play_icon
             .set_from_icon_name(Some(state.status.icon_name()), gtk::IconSize::Button);
-        self.album.set_tooltip_text(state.description().as_deref());
+        // тултип на весь контейнер, раз обложка теперь его фон
+        self.container.set_tooltip_text(state.description().as_deref());
 
         let cover = state.art_url.as_deref().and_then(PlayerLib::resolve_cover);
         self.show_cover(cover);
@@ -254,19 +268,42 @@ impl Player {
         self.switch_forward.set_sensitive(sensitive);
     }
 
+    /// Ставит обложку фоном container (или убирает её, если обложки нет).
     fn show_cover(&self, cover: Option<PathBuf>) {
         let mut shown = self.shown_cover.borrow_mut();
         if *shown == cover {
             return;
         }
 
-        match cover
+        // filename_to_uri корректно экранирует пробелы, кириллицу и кавычки
+        let uri = cover
             .as_deref()
-            .map(|p| Pixbuf::from_file_at_scale(p, COVER_SIZE, COVER_SIZE, true))
-        {
-            Some(Ok(pixbuf)) => self.album.set_from_pixbuf(Some(&pixbuf)),
-            // нет обложки или файл не удалось прочитать — заглушка
-            _ => self.album.set_icon_name(Some(COVER_PLACEHOLDER)),
+            .and_then(|p| glib::filename_to_uri(p, None).ok());
+
+        let css = match uri {
+            Some(uri) => {
+                // иконка-заглушка не нужна, но её место держит высоту блока
+                self.album.set_opacity(0.0);
+                format!(
+                    ".{COVER_CLASS} {{
+                        background-image:
+                            linear-gradient(to bottom, rgba(0,0,0,0.05), rgba(0,0,0,0.6)),
+                            url(\"{uri}\");
+                        background-size: cover;
+                        background-position: center;
+                        background-repeat: no-repeat;
+                    }}"
+                )
+            }
+            None => {
+                self.album.set_opacity(1.0);
+                self.album.set_icon_name(Some(COVER_PLACEHOLDER));
+                format!(".{COVER_CLASS} {{ background-image: none; }}")
+            }
+        };
+
+        if let Err(e) = self.cover_css.load_from_data(css.as_bytes()) {
+            eprintln!("cover css failed: {e}");
         }
         *shown = cover;
     }
