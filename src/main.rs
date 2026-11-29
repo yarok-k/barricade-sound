@@ -1,12 +1,13 @@
+//std
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
-
+//non std
 use gtk::prelude::*;
 use gtk::{CssProvider, StyleContext, Application, ApplicationWindow, glib, gdk};
 use ui::Ui;
-use lib::parcer::{modified_time, Parser};
+use barricade_sdk::widget_manage::parcer::{modified_time, Parser};
 
 mod lib;
 mod ui;

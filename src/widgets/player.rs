@@ -1,5 +1,5 @@
-use crate::lib::player::{PlaybackStatus, PlayerLib, PlayerState};
-use crate::lib::widget::WidgetTrait;
+use barricade_sdk::system_connect::audio::{PlaybackStatus, PlayerLib, PlayerState};
+use barricade_sdk::widget_manage::widget::WidgetTrait;
 use anyhow::Result;
 use gtk::glib;
 use gtk::prelude::*;

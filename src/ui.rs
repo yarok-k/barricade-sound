@@ -1,11 +1,13 @@
 use gtk::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::widgets::sink_control::{SinkControl};
-use crate::widgets::mic_cintrol::{MicControl};
-use crate::widgets::player::Player;
+use crate::widgets::{
+    sink_control::SinkController,
+    mic_cintrol::MicController,
+    player::Player
+};
 
-use crate::lib::widget::WidgetTrait;
+use barricade_sdk::widget_manage::widget::WidgetTrait;
 
 pub struct Ui {}
 
@@ -23,10 +25,10 @@ impl Ui {
         // main_container.set_hexpand(true);
         window.add(&main_container);
         // виджет для настройки звука системы (применяется к default sink)
-        let mut sink_controller = SinkControl::new()?;
+        let mut sink_controller = SinkController::new()?;
         main_container.pack_start(&sink_controller.container, false, false,0);
 
-        let mut mic_controller = MicControl::new()?;
+        let mut mic_controller = MicController::new()?;
         main_container.pack_start(&mic_controller.container, false, false,0);
 
         let mut player = Player::new()?;

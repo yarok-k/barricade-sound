@@ -1,5 +1,5 @@
-use crate::lib::audio::{AudioMicLib as AudioLib, Mic};
-use crate::lib::widget::WidgetTrait;
+use barricade_sdk::system_connect::audio::{AudioMic as Lib, Mic};
+use barricade_sdk::widget_manage::widget::WidgetTrait;
 use anyhow::Result;
 use gtk::prelude::*;
 use std::cell::RefCell;
@@ -21,7 +21,7 @@ struct LineWidgets {
 }
 
 #[derive(Clone)]
-pub struct MicControl {
+pub struct MicController {
     pub container: gtk::Box,
     indicator: gtk::Image,
     volume_scale: gtk::Scale,
@@ -30,7 +30,7 @@ pub struct MicControl {
     rows: Rc<RefCell<HashMap<i32, MicRow>>>,
 }
 
-impl WidgetTrait for MicControl {
+impl WidgetTrait for MicController {
     fn new() -> Result<Self> {
         let line = Self::build_line();
 
@@ -53,26 +53,26 @@ impl WidgetTrait for MicControl {
             rows: Rc::new(RefCell::new(HashMap::new())),
         };
 
-        this.sync_rows(AudioLib::get_devices());
+        this.sync_rows(Lib::get_devices());
         Ok(this)
     }
 
     fn update(&mut self) -> Result<()> {
         self.indicator
-            .set_icon_name(Some(AudioLib::get_icon_name()));
+            .set_icon_name(Some(Lib::get_icon_name()));
 
         // система -> ползунок (обратное направление: connect_value_changed)
-        let vol = AudioLib::get_volume() as f64;
+        let vol = Lib::get_volume() as f64;
         if (self.volume_scale.value() - vol).abs() >= 1.0 {
             self.volume_scale.set_value(vol);
         }
 
-        self.sync_rows(AudioLib::get_devices());
+        self.sync_rows(Lib::get_devices());
         Ok(())
     }
 }
 
-impl MicControl {
+impl MicController {
     // ---------- список устройств ----------
 
     /// Собирает одну строку списка (кнопка + статус + имя) и вешает обработчик клика.
@@ -93,7 +93,7 @@ impl MicControl {
         let id = mic.id;
         let switcher = switcher.clone();
         button.connect_clicked(move |_| {
-            let _ = AudioLib::set_device(id);
+            let _ = Lib::set_device(id);
             switcher.set_active(false);
         });
 
@@ -172,14 +172,14 @@ impl MicControl {
         mute_button.style_context().add_class("barricade_applet_button");
         mute_button.set_can_focus(false);
         let indicator = gtk::Image::builder()
-            .icon_name(AudioLib::get_icon_name())
+            .icon_name(Lib::get_icon_name())
             .build();
         mute_button.add(&indicator);
 
         let ind = indicator.clone();
         mute_button.connect_clicked(move |_| {
-            AudioLib::switch_mute();
-            ind.set_icon_name(Some(AudioLib::get_icon_name()));
+            Lib::switch_mute();
+            ind.set_icon_name(Some(Lib::get_icon_name()));
         });
 
         // ползунок усиления
@@ -189,10 +189,10 @@ impl MicControl {
         volume_scale.set_digits(0);
         volume_scale.set_draw_value(false);
         volume_scale.set_can_focus(false);
-        volume_scale.set_value(AudioLib::get_volume() as f64);
+        volume_scale.set_value(Lib::get_volume() as f64);
         // подключаем ПОСЛЕ начальной установки значения
         volume_scale.connect_value_changed(|s| {
-            AudioLib::set_gain(s.value().clamp(0.0, 100.0).round() as u32);
+            Lib::set_gain(s.value().clamp(0.0, 100.0).round() as u32);
         });
 
         // кнопка со стрелкой раскрытия списка

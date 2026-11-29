@@ -18,3 +18,4 @@ ksni = "0.2.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_yaml = "0.9"
 clap = { version = "4", features = ["derive"] }
+barricade-sdk = { git = "https://github.com/yarok-k/barricade-sdk.git", branch = "master" }
