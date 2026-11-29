@@ -326,14 +326,11 @@ dependencies = [
  "anyhow",
  "barricade-sdk",
  "clap 4.6.7",
- "dbus",
  "gio",
  "gtk",
  "gtk-layer-shell",
  "ksni",
  "pollster",
- "serde",
- "serde_yaml",
  "stray",
 ]
 
