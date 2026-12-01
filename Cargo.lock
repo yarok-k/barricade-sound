@@ -307,11 +307,13 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "barricade-sdk"
 version = "0.1.0"
-source = "git+https://github.com/yarok-k/barricade-sdk.git?branch=master#dc3ac2da77e8537aca543e39db7c644a73d9f19c"
+source = "git+https://github.com/yarok-k/barricade-sdk.git?branch=master#f3cb3a1886ad297187d9750fd23f63ae20fab015"
 dependencies = [
  "anyhow",
  "dbus",
+ "gio",
  "gtk",
+ "gtk-layer-shell",
  "niri-ipc",
  "nmrs",
  "serde",
