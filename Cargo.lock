@@ -307,7 +307,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "barricade-sdk"
 version = "0.1.0"
-source = "git+https://github.com/yarok-k/barricade-sdk.git?branch=master#c8a116413da22d6f43706e10f884d5e2a34deda2"
+source = "git+https://github.com/yarok-k/barricade-sdk.git?branch=master#df85a174ef6cd56d21a176b2d592eaf5496de595"
 dependencies = [
  "anyhow",
  "dbus",

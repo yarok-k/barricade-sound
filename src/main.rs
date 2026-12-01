@@ -18,6 +18,7 @@ fn main() -> anyhow::Result<()> {
         AppType::Popup,
         Layer::Overlay,
         Anchor::TopRight,
+        15,
     );
 
     barricade.run_popup(
